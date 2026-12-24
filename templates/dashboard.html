@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard — PrepGo{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }} 👋</h2>
+      <p class="text-secondary mb-0">Upload your resume, configure a mock interview, and track your scores.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold">
+        <i class="bi bi-cpu me-1 text-primary"></i>AI: {{ PREPGO_LLM_PROVIDER|upper }}
+      </span>
+      <span class="badge rounded-pill bg-white text-dark border px-3 py-2 fw-semibold">
+        <i class="bi bi-volume-up me-1 text-info"></i>{% if PREPGO_ELEVENLABS_ENABLED %}ElevenLabs TTS{% else %}Browser Voice{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="pg-card p-3">
+        <div class="text-muted small">Total Sessions</div>
+        <div class="fs-3 fw-bold mt-1">{{ stats.total_sessions }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pg-card p-3">
+        <div class="text-muted small">Completed</div>
+        <div class="fs-3 fw-bold mt-1 text-success">{{ stats.completed_sessions }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pg-card p-3">
+        <div class="text-muted small">Average Score</div>
+        <div class="fs-3 fw-bold mt-1 text-primary">
+          {% if stats.avg_score is not None %}{{ stats.avg_score }}/10{% else %}—{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pg-card p-3">
+        <div class="text-muted small">Resumes Uploaded</div>
+        <div class="fs-3 fw-bold mt-1">{{ stats.resume_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <!-- Start Interview Card -->
+    <div class="col-lg-7">
+      <div class="pg-card p-4 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="pg-icon-pill"><i class="bi bi-mic-fill"></i></span>
+          <div>
+            <h5 class="fw-bold mb-0">Start a New Mock Interview</h5>
+            <div class="text-muted small">Voice-first session with live AI follow-ups</div>
+          </div>
+        </div>
+
+        <form id="start-session-form" data-custom-role-value="{{ custom_role_value }}">
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="target-role-select" class="form-label fw-semibold small mb-0">Target Role</label>
+              <span class="text-muted" style="font-size: 0.72rem;">{{ total_roles_count }} curated tracks + custom</span>
+            </div>
+            <select class="form-select form-select-lg" id="target-role-select" name="target_role_select" required>
+              <option value="">Choose a target role...</option>
+              {% for cat in role_categories %}
+                <optgroup label="{{ cat.label }}">
+                  {% for role in cat.roles %}
+                    <option value="{{ role }}">{{ role }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endfor %}
+              <optgroup label="Custom">
+                <option value="{{ custom_role_value }}">Other / Custom Role...</option>
+              </optgroup>
+            </select>
+
+            <div id="custom-role-wrap" class="pg-custom-role-wrap mt-2 d-none">
+              <label for="custom-role-input" class="form-label small fw-semibold text-primary mb-1">
+                Enter your custom role
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="custom-role-input"
+                name="custom_role"
+                maxlength="{{ target_role_max_length }}"
+                placeholder="e.g., Embedded Systems Intern, Sales Associate"
+                autocomplete="off"
+              >
+              <div class="form-text small">Up to {{ target_role_max_length }} characters. Questions adapt automatically to this role.</div>
+            </div>
+
+            <div class="mt-2">
+              <div class="text-muted mb-1" style="font-size: 0.72rem;">Popular quick-picks:</div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for chip in popular_role_chips %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-light border rounded-pill px-3 py-1 small pg-role-chip"
+                    data-role-chip="{{ chip.value }}"
+                  >
+                    {{ chip.label }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="language" class="form-label fw-semibold small">Interview Language</label>
+              <select class="form-select" id="language" name="language">
+                {% for val, label in language_choices %}
+                  <option value="{{ val }}" {% if val == "en" %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="difficulty" class="form-label fw-semibold small">Difficulty</label>
+              <select class="form-select" id="difficulty" name="difficulty">
+                {% for val, label in difficulty_choices %}
+                  <option value="{{ val }}" {% if val == "medium" %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="total-questions" class="form-label fw-semibold small">Question Count</label>
+              <select class="form-select" id="total-questions" name="total_questions">
+                <option value="3">3 Questions</option>
+                <option value="5" selected>5 Questions</option>
+                <option value="7">7 Questions</option>
+                <option value="10">10 Questions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="session-resume" class="form-label fw-semibold small">Resume Context <span class="text-muted fw-normal">(Optional, recommended)</span></label>
+            <select class="form-select" id="session-resume" name="resume_id">
+              <option value="">No resume — use general role track</option>
+              {% for r in resumes %}
+                <option value="{{ r.id }}" {% if forloop.first %}selected{% endif %}>
+                  {{ r.title }} ({{ r.extracted_text|length }} chars extracted)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" id="start-session-btn" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-play-fill me-1"></i>Launch Live Interview Room
+          </button>
+          <div id="start-feedback"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Resume Upload Card -->
+    <div class="col-lg-5">
+      <div class="pg-card p-4 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="pg-icon-pill"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+          <div>
+            <h5 class="fw-bold mb-0">Upload Resume (PDF)</h5>
+            <div class="text-muted small">Max {{ PREPGO_MAX_UPLOAD_MB }} MB · parsed locally with pypdf</div>
+          </div>
+        </div>
+
+        <form id="resume-upload-form">
+          <div class="mb-3">
+            <label for="resume-title" class="form-label fw-semibold small">Label <span class="text-muted fw-normal">(optional)</span></label>
+            <input type="text" class="form-control" id="resume-title" name="title" placeholder="e.g., Backend Intern Resume v2">
+          </div>
+
+          <div class="pg-dropzone mb-3" id="resume-dropzone">
+            <input type="file" id="resume-file" name="file" accept=".pdf,application/pdf" class="d-none">
+            <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
+            <div class="small text-secondary" id="resume-file-label">
+              Click to choose a PDF or drag &amp; drop it here
+            </div>
+          </div>
+
+          <button type="submit" id="upload-resume-btn" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-upload me-1"></i>Upload &amp; Extract Text
+          </button>
+          <div id="upload-feedback"></div>
+        </form>
+
+        <hr class="my-4">
+        <div class="small fw-semibold text-muted text-uppercase mb-2" style="letter-spacing: 0.04em;">Saved Resumes</div>
+        <div id="resume-list">
+          {% for r in resumes %}
+            <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-3 border bg-light mb-2" data-resume-id="{{ r.id }}">
+              <div class="min-w-0 me-2">
+                <div class="fw-semibold small text-truncate">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>{{ r.title }}
+                </div>
+                <div class="text-muted" style="font-size: 0.72rem;">
+                  {{ r.extracted_text|length }} chars extracted · {{ r.created_at|date:"M d, Y" }}
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-link text-danger p-1 js-delete-resume" data-id="{{ r.id }}" title="Delete resume">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          {% empty %}
+            <div id="empty-resumes-state" class="text-muted small py-2">
+              No resumes uploaded yet. Upload a PDF so questions reference your projects.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Sessions Table -->
+  <div class="pg-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Past &amp; Active Sessions</h5>
+      <span class="text-muted small">{{ sessions|length }} total</span>
+    </div>
+
+    {% if sessions %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light small text-uppercase text-muted">
+            <tr>
+              <th>Target Role</th>
+              <th>Language</th>
+              <th>Resume</th>
+              <th>Difficulty</th>
+              <th>Status</th>
+              <th>Score</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sessions %}
+            <tr>
+              <td class="fw-semibold text-break" style="max-width: 240px;">{{ s.target_role }}</td>
+              <td>
+                <span class="pg-badge-soft">
+                  <i class="bi bi-translate me-1"></i>{{ s.language_label }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ s.resume.title|default:"General Track" }}</td>
+              <td>
+                <span class="badge rounded-pill bg-light text-dark border text-capitalize">{{ s.difficulty }}</span>
+              </td>
+              <td>
+                {% if s.status == "completed" %}
+                  <span class="badge rounded-pill bg-success-subtle text-success">Completed</span>
+                {% else %}
+                  <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">
+                    In Progress ({{ s.answered_count }}/{{ s.total_questions }})
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if s.overall_score is not None %}
+                  <span class="pg-score-pill {% if s.overall_score >= 7.5 %}pg-score-high{% elif s.overall_score >= 5.0 %}pg-score-mid{% else %}pg-score-low{% endif %}">
+                    {{ s.overall_score }}/10
+                  </span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ s.created_at|date:"M d, H:i" }}</td>
+              <td class="text-end">
+                {% if s.status == "completed" %}
+                  <a href="{% url 'interview_report' s.id %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-file-text me-1"></i>Report
+                  </a>
+                {% else %}
+                  <a href="{% url 'interview_room' s.id %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-mic-fill me-1"></i>Resume
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-soundwave fs-1 text-primary opacity-50 d-block mb-2"></i>
+        <p class="mb-0">No mock interviews yet. Launch your first session above!</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

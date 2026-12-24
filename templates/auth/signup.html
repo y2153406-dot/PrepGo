@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Create Account — PrepGo{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="pg-auth-wrap">
+    <div class="pg-card p-4 p-md-5 shadow-sm">
+      <div class="text-center mb-4">
+        <span class="pg-brand-mark mb-3"><i class="bi bi-soundwave"></i></span>
+        <h2 class="fw-bold mb-1">Start practicing free</h2>
+        <p class="text-secondary small mb-0">Build your voice interview confidence in minutes.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2 px-3 small">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">Create Account</button>
+      </form>
+
+      <p class="text-center text-secondary small mt-4 mb-0">
+        Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

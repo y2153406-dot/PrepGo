@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Feedback Report: {{ session.target_role }} — PrepGo{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <a href="{% url 'dashboard' %}" class="text-decoration-none small text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+        <h2 class="fw-bold mb-0">Interview Feedback Report</h2>
+        <span class="pg-badge-soft">
+          <i class="bi bi-translate me-1"></i>{{ session.language_native_label }}
+        </span>
+      </div>
+      <div class="text-muted small text-break">
+        {{ session.target_role }} · <span class="text-capitalize">{{ session.difficulty }}</span>
+        · Locale: <code>{{ session.speech_locale }}</code>
+        {% if session.resume %} · Resume: {{ session.resume.title }}{% endif %}
+        {% if session.completed_at %} · Completed {{ session.completed_at|date:"M d, Y H:i" }}{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'api_session_report' session.id %}" target="_blank" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-braces me-1"></i>JSON Report
+      </a>
+      <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-arrow-repeat me-1"></i>Start Another Session
+      </a>
+    </div>
+  </div>
+
+  <!-- Overall Summary Banner -->
+  <div class="pg-card p-4 p-md-5 mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-4">
+      <div class="pg-score-circle mx-auto mx-md-0">
+        <span class="pg-score-num">{{ summary.overall_score }}</span>
+        <span class="pg-score-denom">out of 10</span>
+      </div>
+      <div class="flex-grow-1 text-center text-md-start">
+        <span class="pg-badge-soft mb-2 d-inline-block">{{ session.score_band }}</span>
+        <h4 class="fw-bold mb-2 text-break">{{ session.target_role }}</h4>
+        <p class="text-secondary mb-0">{{ summary.readiness_summary }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strengths & Improvements -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-6">
+      <div class="pg-card p-4 h-100 border-success-subtle" style="border-width: 1px;">
+        <h5 class="fw-bold text-success mb-3">
+          <i class="bi bi-check-circle-fill me-2"></i>Key Strengths
+        </h5>
+        <ul class="mb-0 ps-3 d-grid gap-2 text-secondary">
+          {% for item in summary.strengths %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="pg-card p-4 h-100 border-warning-subtle" style="border-width: 1px;">
+        <h5 class="fw-bold text-warning-emphasis mb-3">
+          <i class="bi bi-lightning-charge-fill me-2"></i>Areas to Improve
+        </h5>
+        <ul class="mb-0 ps-3 d-grid gap-2 text-secondary">
+          {% for item in summary.areas_to_improve %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-Question Breakdown -->
+  <h4 class="fw-bold mb-3">Question-by-Question Breakdown</h4>
+  <div class="d-grid gap-4">
+    {% for qa in qa_items %}
+      <div class="pg-card p-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2 mb-3">
+          <div>
+            <span class="badge rounded-pill bg-light text-secondary border mb-2">Question {{ qa.order }}</span>
+            <h5 class="fw-semibold mb-0">{{ qa.question_text }}</h5>
+          </div>
+          {% if qa.score is not None %}
+            <span class="pg-score-pill {% if qa.score >= 7.5 %}pg-score-high{% elif qa.score >= 5.0 %}pg-score-mid{% else %}pg-score-low{% endif %} align-self-start">
+              {{ qa.score }}/10
+            </span>
+          {% else %}
+            <span class="badge bg-light text-muted border">Unanswered</span>
+          {% endif %}
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-lg-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="small fw-bold text-uppercase text-muted mb-2">Your Answer</div>
+              <p class="small mb-0 text-dark" style="white-space: pre-wrap;">{{ qa.user_answer|default:"No answer submitted." }}</p>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="p-3 rounded-3 h-100" style="background: #eef2ff; border: 1px solid #c7d2fe;">
+              <div class="small fw-bold text-uppercase text-primary mb-2">Improved Sample Answer</div>
+              <p class="small mb-0 text-dark">{{ qa.improved_answer|default:"Complete this question to receive an improved sample answer." }}</p>
+            </div>
+          </div>
+        </div>
+
+        {% if qa.feedback %}
+          <div class="mt-3 pt-3 border-top d-flex gap-2 small">
+            <i class="bi bi-chat-square-text-fill text-primary mt-1"></i>
+            <div><strong>Actionable Feedback:</strong> <span class="text-secondary">{{ qa.feedback }}</span></div>
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="pg-card p-5 text-center text-muted">
+        No questions recorded for this session yet.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

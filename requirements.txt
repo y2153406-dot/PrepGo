@@ -1,0 +1,10 @@
+Django>=5.2,<6.0
+djangorestframework>=3.15.2
+python-dotenv>=1.0.1
+dj-database-url>=2.3.0
+pypdf>=5.1.0
+requests>=2.32.3
+whitenoise>=6.8.2
+gunicorn>=23.0.0
+# Optional PostgreSQL driver (install automatically when deploying with PostgreSQL)
+# psycopg[binary]>=3.2.3

@@ -1,0 +1,438 @@
+/* ==========================================================================
+   PrepGo Design System — Modern Voice-First AI Mock Interview Platform
+   ========================================================================== */
+
+:root {
+  --pg-ink: #0f172a;
+  --pg-ink-muted: #475569;
+  --pg-ink-subtle: #64748b;
+  --pg-bg: #f8fafc;
+  --pg-surface: #ffffff;
+  --pg-border: #e2e8f0;
+  --pg-primary: #4f46e5;
+  --pg-primary-dark: #4338ca;
+  --pg-primary-soft: #eef2ff;
+  --pg-cyan: #06b6d4;
+  --pg-emerald: #10b981;
+  --pg-amber: #f59e0b;
+  --pg-rose: #ef4444;
+  --pg-radius: 16px;
+  --pg-radius-sm: 10px;
+  --pg-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --pg-shadow-md: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+  --pg-shadow-lg: 0 24px 50px -20px rgba(79, 70, 229, 0.22);
+}
+
+html, body {
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--pg-bg);
+  color: var(--pg-ink);
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.pg-navbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-brand {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--pg-ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.pg-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pg-primary) 0%, var(--pg-cyan) 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--pg-primary);
+  border-color: var(--pg-primary);
+  font-weight: 600;
+  border-radius: var(--pg-radius-sm);
+  padding: 0.6rem 1.15rem;
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--pg-primary-dark);
+  border-color: var(--pg-primary-dark);
+}
+
+.btn-outline-secondary {
+  border-color: var(--pg-border);
+  color: var(--pg-ink);
+  font-weight: 600;
+  border-radius: var(--pg-radius-sm);
+}
+
+.btn-outline-secondary:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: var(--pg-ink);
+}
+
+/* Cards */
+.pg-card {
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius);
+  box-shadow: var(--pg-shadow-sm);
+}
+
+.pg-card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pg-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pg-shadow-md);
+  border-color: #cbd5e1;
+}
+
+/* Hero Section */
+.pg-hero {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.10), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.12), transparent 38%),
+    linear-gradient(180deg, #ffffff 0%, var(--pg-bg) 100%);
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-hero-title {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.pg-gradient-text {
+  background: linear-gradient(135deg, var(--pg-primary) 0%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--pg-primary-soft);
+  color: var(--pg-primary);
+  border: 1px solid rgba(79, 70, 229, 0.18);
+}
+
+.pg-preview-card {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 20px;
+  box-shadow: var(--pg-shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pg-icon-pill {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background: var(--pg-primary-soft);
+  color: var(--pg-primary);
+}
+
+/* Badges */
+.pg-badge-soft {
+  background: var(--pg-primary-soft);
+  color: var(--pg-primary);
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+}
+
+.pg-score-pill {
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.32rem 0.78rem;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.pg-score-high { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.pg-score-mid  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.pg-score-low  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+/* Auth Card */
+.pg-auth-wrap {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.pg-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--pg-ink-subtle);
+  font-size: 0.8rem;
+}
+
+.pg-divider::before,
+.pg-divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-divider span {
+  padding: 0 0.75rem;
+}
+
+/* Upload Dropzone */
+.pg-dropzone {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--pg-radius-sm);
+  padding: 1.5rem;
+  text-align: center;
+  background: #f8fafc;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.pg-dropzone:hover, .pg-dropzone.is-dragover {
+  border-color: var(--pg-primary);
+  background: var(--pg-primary-soft);
+}
+
+/* Voice Orb & Live Interview Room */
+.pg-voice-stage {
+  background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 60%, #0f172a 100%);
+  color: #f8fafc;
+  border-radius: 22px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--pg-shadow-lg);
+}
+
+.pg-orb-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pg-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #67e8f9, #4f46e5 70%);
+  box-shadow: 0 0 36px rgba(99, 102, 241, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: #fff;
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.pg-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.4);
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.pg-voice-stage[data-state="speaking"] .pg-orb {
+  animation: pg-pulse-orb 1.4s ease-in-out infinite;
+  background: radial-gradient(circle at 30% 30%, #a5b4fc, #4f46e5 65%);
+}
+
+.pg-voice-stage[data-state="speaking"] .pg-orb-ring {
+  animation: pg-ripple 1.6s ease-out infinite;
+}
+
+.pg-voice-stage[data-state="listening"] .pg-orb {
+  background: radial-gradient(circle at 30% 30%, #6ee7b7, #059669 70%);
+  box-shadow: 0 0 42px rgba(16, 185, 129, 0.65);
+  animation: pg-pulse-orb 1.0s ease-in-out infinite;
+}
+
+.pg-voice-stage[data-state="listening"] .pg-orb-ring {
+  border-color: rgba(110, 231, 183, 0.55);
+  animation: pg-ripple 1.2s ease-out infinite;
+}
+
+.pg-voice-stage[data-state="evaluating"] .pg-orb {
+  background: radial-gradient(circle at 30% 30%, #fde68a, #d97706 72%);
+  box-shadow: 0 0 36px rgba(245, 158, 11, 0.5);
+}
+
+/* Equalizer Bars */
+.pg-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.pg-eq span {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: #67e8f9;
+  transition: height 0.2s ease;
+}
+
+.pg-voice-stage[data-state="speaking"] .pg-eq span,
+.pg-voice-stage[data-state="listening"] .pg-eq span {
+  animation: pg-bar 0.9s ease-in-out infinite;
+}
+
+.pg-voice-stage[data-state="listening"] .pg-eq span {
+  background: #6ee7b7;
+}
+
+.pg-eq span:nth-child(2) { animation-delay: 0.15s; }
+.pg-eq span:nth-child(3) { animation-delay: 0.30s; }
+.pg-eq span:nth-child(4) { animation-delay: 0.12s; }
+.pg-eq span:nth-child(5) { animation-delay: 0.26s; }
+
+@keyframes pg-pulse-orb {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes pg-ripple {
+  0% { opacity: 0.8; transform: scale(0.76); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+@keyframes pg-bar {
+  0%, 100% { height: 5px; }
+  50% { height: 18px; }
+}
+
+/* Question fade transition */
+.pg-question-transition {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pg-question-transition.is-updating {
+  opacity: 0.3;
+  transform: translateY(6px);
+}
+
+/* Report Score Circle */
+.pg-score-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pg-primary) 0%, #0891b2 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--pg-shadow-lg);
+  flex-shrink: 0;
+}
+
+.pg-score-circle .pg-score-num {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pg-score-circle .pg-score-denom {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+/* Footer */
+.pg-footer {
+  border-top: 1px solid var(--pg-border);
+  background: #ffffff;
+  color: var(--pg-ink-subtle);
+  font-size: 0.875rem;
+}
+
+/* Role Quick-Pick Chips & Custom Role Input */
+.pg-role-chip {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pg-role-chip:hover {
+  border-color: var(--pg-primary) !important;
+  color: var(--pg-primary);
+}
+
+.pg-role-chip.is-active {
+  background-color: var(--pg-primary-soft) !important;
+  border-color: var(--pg-primary) !important;
+  color: var(--pg-primary) !important;
+  font-weight: 600;
+}
+
+.pg-custom-role-wrap {
+  animation: pg-fade-slide 0.18s ease-out;
+}
+
+@keyframes pg-fade-slide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mic Recording Button */
+.pg-mic-btn {
+  min-width: 170px;
+}
+
+.pg-mic-btn.is-listening {
+  background-color: var(--pg-rose);
+  border-color: var(--pg-rose);
+  color: #fff;
+}
+
+.pg-mic-btn.is-listening:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}PrepGo — Practice Real Voice Interviews Before Placement Day{% endblock %}
+
+{% block content %}
+<section class="pg-hero py-5 py-lg-6">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="pg-eyebrow mb-3">
+          <i class="bi bi-stars"></i> Craftathon 2026 · Built for College Placements
+        </span>
+        <h1 class="display-4 pg-hero-title mb-3">
+          Nail your next interview with a <span class="pg-gradient-text">voice-first AI coach</span>.
+        </h1>
+        <p class="lead text-secondary mb-4" style="font-size: 1.08rem;">
+          Upload your resume PDF, pick a target role like <strong>Django Backend Intern</strong>, <strong>TCS Digital</strong>, or <strong>SDE-1</strong>, and practice realistic spoken mock interviews with instant scoring, follow-ups, and stronger sample answers.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
+              <i class="bi bi-mic-fill me-2"></i>Go to Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-lg px-4">
+              <i class="bi bi-mic-fill me-2"></i>Start Mock Interview
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">
+              I have an account
+            </a>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 text-muted small">
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Resume-aware questions</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Voice + text input</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Detailed scorecards</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="pg-preview-card p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2">
+                <i class="bi bi-broadcast me-1"></i>Live Mock Interview
+              </span>
+            </div>
+            <span class="text-white-50 small">Q2 of 5 · SDE-1</span>
+          </div>
+
+          <div class="p-3 rounded-4 mb-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);">
+            <div class="small text-info fw-semibold mb-1"><i class="bi bi-volume-up-fill me-1"></i>PrepGo AI Interviewer</div>
+            <p class="mb-0 text-white" style="line-height: 1.55;">
+              "I noticed Django and PostgreSQL on your resume. How would you prevent N+1 query bottlenecks in a REST API serving thousands of students?"
+            </p>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between p-3 rounded-4 mb-3" style="background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.28);">
+            <div class="d-flex align-items-center gap-2 text-success-emphasis">
+              <i class="bi bi-mic-fill text-success"></i>
+              <span class="small text-white">Listening to your answer...</span>
+            </div>
+            <span class="badge bg-success rounded-pill">Web Speech</span>
+          </div>
+
+          <div class="row g-2 text-center pt-1">
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.05);">
+                <div class="fw-bold fs-5 text-white">8.4</div>
+                <div class="text-white-50" style="font-size: 0.72rem;">Avg Score</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.05);">
+                <div class="fw-bold fs-5 text-info">TTS</div>
+                <div class="text-white-50" style="font-size: 0.72rem;">ElevenLabs Ready</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.05);">
+                <div class="fw-bold fs-5 text-success">PDF</div>
+                <div class="text-white-50" style="font-size: 0.72rem;">Parsed via pypdf</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-5">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="pg-badge-soft mb-2 d-inline-block">How It Works</span>
+      <h2 class="fw-bold">Everything you need for confident placement prep</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="pg-card pg-card-hover p-4 h-100">
+          <div class="pg-icon-pill mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h5 class="fw-bold mb-2">1. Upload Resume PDF</h5>
+          <p class="text-secondary small mb-0">
+            Strictly validated PDF upload extracts your skills and projects using <code>pypdf</code> so every session feels personalized.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pg-card pg-card-hover p-4 h-100">
+          <div class="pg-icon-pill mb-3"><i class="bi bi-mic"></i></div>
+          <h5 class="fw-bold mb-2">2. Speak Naturally</h5>
+          <p class="text-secondary small mb-0">
+            Questions are read aloud with ElevenLabs TTS (or browser SpeechSynthesis). Answer with your mic via Web Speech API or type cleanly.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="pg-card pg-card-hover p-4 h-100">
+          <div class="pg-icon-pill mb-3"><i class="bi bi-clipboard2-data"></i></div>
+          <h5 class="fw-bold mb-2">3. Review Actionable Report</h5>
+          <p class="text-secondary small mb-0">
+            Get an overall score badge, strengths, areas to improve, and side-by-side comparisons of your answers vs. model responses.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="roles" class="py-5 bg-white border-top border-bottom">
+  <div class="container py-2">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="pg-badge-soft mb-2 d-inline-block">{{ total_roles_count }}+ Target Roles · 6 Categories</span>
+        <h2 class="fw-bold mb-0">Tailored tracks for campus &amp; internship drives</h2>
+      </div>
+      <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}" class="btn btn-outline-secondary btn-sm">
+        Practice any custom role <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="row g-3">
+      {% for cat in role_categories %}
+      <div class="col-md-6 col-lg-4">
+        <div class="pg-card pg-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="pg-icon-pill"><i class="bi {{ cat.icon }}"></i></span>
+            <span class="badge rounded-pill bg-light text-secondary border">{{ cat.roles|length }} roles</span>
+          </div>
+          <h5 class="fw-bold mb-2">{{ cat.label }}</h5>
+          <p class="text-secondary small mb-3">{{ cat.desc }}</p>
+          <div class="d-flex flex-wrap gap-1 mt-auto">
+            {% for role in cat.roles|slice:":3" %}
+              <span class="badge rounded-pill bg-light text-dark border fw-normal" style="font-size: 0.7rem;">{{ role }}</span>
+            {% endfor %}
+            {% if cat.roles|length > 3 %}
+              <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold" style="font-size: 0.7rem;">+{{ cat.roles|length|add:"-3" }} more</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="pg-card p-4 p-md-5 text-center" style="background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); border-color: #c7d2fe;">
+      <h2 class="fw-bold mb-2">Ready for your first mock interview?</h2>
+      <p class="text-secondary mb-4 mx-auto" style="max-width: 540px;">
+        Zero setup required — start practicing right now in voice or text mode and track your progress across sessions.
+      </p>
+      <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'signup' %}{% endif %}" class="btn btn-primary btn-lg px-4">
+        Launch PrepGo <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Live Interview: {{ session.target_role }} — PrepGo{% endblock %}
+
+{% block content %}
+<div
+  class="container py-4"
+  id="interview-app"
+  data-session-id="{{ session.id }}"
+  data-total-questions="{{ session.total_questions }}"
+  data-language="{{ session.language }}"
+  data-language-label="{{ session.language_label }}"
+  data-speech-locale="{{ session.speech_locale }}"
+>
+  <!-- Top Session Bar -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div>
+      <a href="{% url 'dashboard' %}" class="text-decoration-none small text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+        <h3 class="fw-bold mb-0 text-break">{{ session.target_role }}</h3>
+        <span id="session-language-badge" class="pg-badge-soft">
+          <i class="bi bi-translate me-1"></i>{{ session.language_native_label }}
+        </span>
+      </div>
+      <div class="small text-muted">
+        <span class="text-capitalize">{{ session.difficulty }}</span> difficulty
+        · Voice locale: <code id="session-locale-code">{{ session.speech_locale }}</code>
+        {% if session.resume %} · Resume: <strong>{{ session.resume.title }}</strong>{% endif %}
+      </div>
+    </div>
+    <div class="text-md-end" style="min-width: 240px;">
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span id="question-counter">Question {{ current_qa.order }} of {{ session.total_questions }}</span>
+        <span id="interview-progress-text" class="text-primary">{{ progress_percent }}% complete</span>
+      </div>
+      <div class="progress" style="height: 8px; border-radius: 99px;">
+        <div
+          id="interview-progress-bar"
+          class="progress-bar bg-primary"
+          role="progressbar"
+          style="width: {{ progress_percent }}%; transition: width 0.35s ease;"
+          aria-valuenow="{{ progress_percent }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Interview Column -->
+    <div class="col-lg-8">
+      <!-- Animated Voice Stage -->
+      <div class="pg-voice-stage text-center mb-4" id="voice-stage" data-state="ready">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge rounded-pill bg-white bg-opacity-10 text-white px-3 py-2 small">
+            <i class="bi bi-broadcast me-1 text-info"></i>Voice-First Room
+          </span>
+          <span id="tts-provider-badge" class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2 small">
+            {% if PREPGO_ELEVENLABS_ENABLED %}ElevenLabs HD{% else %}Browser Voice{% endif %}
+          </span>
+        </div>
+
+        <div class="pg-orb-wrap my-3">
+          <div class="pg-orb-ring"></div>
+          <div class="pg-orb">
+            <i id="orb-icon" class="bi bi-soundwave"></i>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+          <div class="pg-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span id="voice-state-label" class="fw-semibold small text-white-50">
+            Initializing AI interviewer...
+          </span>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+          <button type="button" id="replay-audio-btn" class="btn btn-sm btn-light rounded-pill px-3">
+            <i class="bi bi-volume-up-fill me-1"></i>Speak Question
+          </button>
+          <button type="button" id="stop-audio-btn" class="btn btn-sm btn-outline-light rounded-pill px-3">
+            <i class="bi bi-volume-mute me-1"></i>Stop Audio
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div class="pg-card p-4 mb-4 pg-question-transition" id="question-card">
+        <div class="small text-primary fw-bold text-uppercase mb-2" style="letter-spacing: 0.05em;">
+          Current Question
+        </div>
+        <h4 class="fw-semibold lh-base mb-0" id="question-text">{{ current_qa.question_text }}</h4>
+      </div>
+
+      <!-- Answer Controls Card -->
+      <div class="pg-card p-4">
+        <div id="room-feedback"></div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" id="mic-toggle-btn" class="btn btn-primary pg-mic-btn rounded-pill">
+              <i class="bi bi-mic-fill me-2"></i>Start Speaking
+            </button>
+            <button type="button" id="clear-answer-btn" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+              Clear
+            </button>
+          </div>
+          <span id="mic-status" class="small text-muted">Click mic to speak, or type your answer below.</span>
+        </div>
+
+        <div id="stt-support-note" class="alert alert-info py-2 px-3 small d-none">
+          <i class="bi bi-info-circle me-1"></i>
+          Your browser doesn't support Web Speech API (try Chrome or Edge for voice input). Type your answer cleanly below!
+        </div>
+
+        <div class="mb-3">
+          <label for="answer-input" class="form-label fw-semibold small text-muted">
+            Your Answer Transcript / Text Fallback
+          </label>
+          <textarea
+            id="answer-input"
+            class="form-control"
+            rows="5"
+            placeholder="Spoken words appear here automatically — or type your answer directly (Ctrl/Cmd + Enter to submit)..."
+          ></textarea>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="small text-muted">
+            <i class="bi bi-lightbulb me-1 text-warning"></i>Tip: Mention concrete examples &amp; trade-offs.
+          </span>
+          <button type="button" id="submit-answer-btn" class="btn btn-success btn-lg px-4 rounded-pill">
+            Submit Answer <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Instant Feedback & Progress -->
+    <div class="col-lg-4">
+      <div class="pg-card p-4 mb-4 d-none" id="latest-evaluation">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-muted">
+            Last Feedback · <span id="eval-question-order">Q1</span>
+          </span>
+          <span id="eval-score" class="pg-score-pill pg-score-mid">0/10</span>
+        </div>
+        <p id="eval-feedback" class="small text-secondary mb-0"></p>
+      </div>
+
+      <div class="pg-card p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-list-check me-2 text-primary"></i>Session Scorecard</h6>
+        <div id="session-history-list">
+          {% for qa in session.qa_items.all %}
+            {% if qa.user_answer %}
+              <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                <span class="text-truncate me-2">Question {{ qa.order }}</span>
+                <span class="badge rounded-pill {% if qa.score >= 7.5 %}bg-success-subtle text-success{% elif qa.score >= 5.0 %}bg-primary-subtle text-primary{% else %}bg-danger-subtle text-danger{% endif %}">
+                  {{ qa.score }}/10
+                </span>
+              </div>
+            {% endif %}
+          {% empty %}
+          {% endfor %}
+          {% if session.answered_count == 0 %}
+            <div id="empty-history-item" class="text-muted small">
+              Submit your first answer to see live question scores here.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="pg-card p-4 bg-light border-0">
+        <h6 class="fw-bold mb-2"><i class="bi bi-shield-check me-2 text-success"></i>Interview Tips</h6>
+        <ul class="small text-secondary mb-0 ps-3 d-grid gap-1">
+          <li>Structure stories with <strong>STAR</strong> (Situation, Task, Action, Result).</li>
+          <li>Explain <em>why</em> you picked a tool or algorithm, not just what it is.</li>
+          <li>You can finish early anytime by reviewing completed questions later.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/interview.js' %}"></script>
+{% endblock %}
